@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mini FL – Nybegynner DAW</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      padding: 20px 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(18px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+    }
+
+    .title-block p {
+      font-size: 0.83rem;
+      color: #9ca3af;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .tempo-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .tempo-control input[type="number"] {
+      width: 56px;
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.8rem;
+      background: #020617;
+      color: #e5e7eb;
+      text-align: right;
+    }
+
+    .transport {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+
+    button span.icon {
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.3),
+                  0 12px 25px rgba(22, 163, 74, 0.35);
+    }
+
+    button.danger {
+      background: #b91c1c;
+      color: #fee2e2;
+    }
+
+    button.secondary {
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+      filter: brightness(1.03);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 0 0 rgba(0,0,0,0.2);
+      filter: brightness(0.97);
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* SEQUENCER */
+    .panel {
+      background: radial-gradient(circle at top left, #0b1120, #020617);
+      border-radius: 14px;
+      padding: 12px 12px 14px;
+      border: 1px solid rgba(75, 85, 99, 0.7);
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+    }
+
+    .panel-subtitle {
+      font-size: 0.78rem;
+      color: #6b7280;
+    }
+
+    .tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .track {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .track-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .track-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .track-label {
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .track-buttons {
+      display: flex;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .track-buttons button {
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+    }
+
+    .track-buttons button.muted {
+      background: #111827;
+      border: 1px solid #7f1d1d;
+      color: #fecaca;
+    }
+
+    .track-buttons button.soloed {
+      background: #065f46;
+      border: 1px solid #22c55e;
+      color: #bbf7d0;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(18px, 1fr));
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #020617;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step {
+      height: 22px;
+      border-radius: 999px;
+      background: radial-gradient(circle at top, #020617, #020617);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s,
+                  transform 0.05s, opacity 0.12s;
+    }
+
+    .step:hover {
+      border-color: #9ca3af;
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .step.active {
+      background: radial-gradient(circle at 20% 0, #22c55e, #22c55e 16%, #166534 55%);
+      border-color: #bbf7d0;
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.7),
+                  0 6px 14px rgba(22, 163, 74, 0.55);
+    }
+
+    .step.current {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 12px rgba(56, 189, 248, 0.9);
+    }
+
+    .steps::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg,
+        transparent 0,
+        rgba(15,23,42,0.6) 15%,
+        rgba(15,23,42,0.6) 85%,
+        transparent 100%);
+      pointer-events: none;
+    }
+
+    /* TUTORIAL / SIDE */
+    .tutorial-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid rgba(148,163,184,0.4);
+      background: #020617;
+      color: #9ca3af;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #022c22;
+      font-weight: 600;
+      border-color: transparent;
+    }
+
+    .tutorial-section {
+      display: none;
+      font-size: 0.8rem;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+
+    .tutorial-section.active {
+      display: block;
+    }
+
+    .tutorial-section h3 {
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+    }
+
+    .tutorial-section ul {
+      list-style: none;
+      margin-top: 5px;
+    }
+
+    .tutorial-section li {
+      margin-bottom: 4px;
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .bullet {
+      width: 7px;
+      height: 7px;
+      margin-top: 4px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.7);
+    }
+
+    .tip {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      margin-top: 5px;
+    }
+
+    .mini-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: #9ca3af;
+    }
+
+    .stat-row strong {
+      color: #e5e7eb;
+      font-size: 0.9rem;
+    }
+
+    .highlight-tag {
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(96,165,250,0.7);
+      color: #bfdbfe;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .wave {
+      margin-top: 8px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(56,189,248,0.12), transparent);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .wave-line {
+      position: absolute;
+      inset: 50% 0 auto 0;
+      height: 1px;
+      background: rgba(148,163,184,0.3);
+      transform: translateY(-50%);
+    }
+
+    .wave-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56,189,248,0.9);
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .wave-dot:nth-child(2) { left: 18%; }
+    .wave-dot:nth-child(3) { left: 35%; }
+    .wave-dot:nth-child(4) { left: 49%; }
+    .wave-dot:nth-child(5) { left: 64%; }
+    .wave-dot:nth-child(6) { left: 82%; }
+
+    footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #6b7280;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .top-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .track {
+        grid-template-columns: 120px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <h1>Mini FL – Nybegynnerstudio</h1>
+        <p>Lag en enkel trommeloop, juster tempo og lær grunnleggende musikk‑produksjon steg for steg.</p>
+      </div>
+
+      <div class="top-controls">
+        <div class="tempo-control">
+          <span class="mini-label">Tempo</span>
+          <input type="number" id="tempo" value="120" min="60" max="200" />
+          <span>BPM</span>
+        </div>
+
+        <div class="transport">
+          <button id="playBtn" class="primary">
+            <span class="icon">▶</span> Spill
+          </button>
+          <button id="stopBtn" class="secondary">
+            <span class="icon">■</span> Stopp
+          </button>
+          <button id="clearBtn" class="danger">
+            <span class="icon">✕</span> Nullstill mønster
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- SEQUENCER -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Step‑sequencer</div>
+            <div class="panel-subtitle">Klikk på firkantene for å slå av/på steg i loopen (16 steg = én takt).</div>
+          </div>
+          <span class="highlight-tag">4 spor · 16 steg</span>
+        </div>
+
+        <div class="tracks">
+          <div class="track" data-track="0">
+            <div class="track-info">
+              <div class="track-name">Kick</div>
+              <div class="track-label">Grunnslag som gir tyngde i beatet.</div>
+              <div class="track-buttons">
+                <button class="mute-btn">Mute</button>
+                <button class="solo-btn">Solo</button>
+              </div>
+            </div>
+            <div class="steps"></div>
+          </div>
+
+          <div class="track" data-track="1">
+            <div class="track-info">
+              <div class="track-name">Snare / Clap</div>
+              <div class="track-label">Slag på 2 og 4 gir klassisk pop/hiphop‑feeling.</div>
+              <div class="track-buttons">
+                <button class="mute-btn">Mute</button>
+                <button class="solo-btn">Solo</button>
+              </div>
+            </div>
+            <div class="steps"></div>
+          </div>
+
+          <div class="track" data-track="2">
+            <div class="track-info">
+              <div class="track-name">Hi‑hat</div>
+              <div class="track-label">Raskt mønster som gir bevegelse og energi.</div>
+              <div class="track-buttons">
+                <button class="mute-btn">Mute</button>
+                <button class="solo-btn">Solo</button>
+              </div>
+            </div>
+            <div class="steps"></div>
+          </div>
+
+          <div class="track" data-track="3">
+            <div class="track-info">
+              <div class="track-name">Perc / FX</div>
+              <div class="track-label">Ekstra lyder som skaper karakter i loopen.</div>
+              <div class="track-buttons">
+                <button class="mute-btn">Mute</button>
+                <button class="solo-btn">Solo</button>
+              </div>
+            </div>
+            <div class="steps"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TUTORIAL / LÆRING -->
+      <section class="panel tutorial-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Lær mens du produserer</div>
+            <div class="panel-subtitle">Tre korte moduser: Kom i gang, lag første beat og forstå hva som skjer.</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="start">1. Kom i gang</button>
+          <button class="tab" data-tab="beat">2. Første beat</button>
+          <button class="tab" data-tab="forstå">3. Forstå DAW</button>
+        </div>
+
+        <div id="tutorial-start" class="tutorial-section active">
+          <h3>Kom i gang</h3>
+          <ul>
+            <li>
+              <div class="bullet"></div>
+              <div>1. Sett tempoet øverst til høyre (f.eks. 100–140 BPM for hiphop/house).</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>2. Trykk <strong>Spill</strong> for å starte loopen. Du vil se en lyseblå markør som går bortover stegene.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>3. Klikk på firkantene på Kick‑sporet for å aktivere steg (de lyser grønt når de er på).</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div>4. Legg deretter til Snare, Hi‑hat og Perc for å bygge opp et enkelt groove.</div>
+            </li>
+          </ul>
+          <p class="tip">Tips: Tenk på hver rad som et instrument, og hver kolonne som et tidspunkt i takten – akkurat som step‑sequenceren i mange moderne DAW‑er.[web:17]</p>
+
+          <div class="wave">
+            <div class="wave-line"></div>
+            <div class="wave-dot"></div>
+            <div class="wave-dot"></div>
+            <div class="wave-dot"></div>
+            <div class="wave-dot"></div>
+            <div class="wave-dot"></div>
+          </div>
+        </div>
+
+        <div id="tutorial-beat" class="tutorial-section">
+          <h3>Lag din første beat</h3>
+          <ul>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Kick:</strong> Sett steg 1, 5, 9 og 13 til aktiv for en klassisk 4‑on‑the‑floor‑feeling.</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Snare:</strong> Sett steg 5 og 13 (eller 5 og 13 i 16‑deling) for standard pop/EDM‑backbeat.[web:15][web:13]</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Hi‑hat:</strong> Fyll annenhver firkant for et 8‑dels hi‑hat‑mønster, eller alle for 16‑deler for mer energi.[web:17]</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Perc:</strong> Slå på noen tilfeldige steg, men la det være luft så det ikke blir for fullt.</div>
+            </li>
+          </ul>
+          <p class="tip">Hvis beatet føles for tregt eller for raskt, endre BPM‑verdien mens loopen spiller – det er akkurat slik man jobber i fullverdige DAW‑er som FL Studio.[web:11][web:15]</p>
+
+          <div class="stat-row">
+            <span>Beat‑nivå</span>
+            <strong>Grunnleggende groove</strong>
+          </div>
+        </div>
+
+        <div id="tutorial-forstå" class="tutorial-section">
+          <h3>Forstå “mini‑DAW‑en”</h3>
+          <ul>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Step‑sequencer:</strong> Hver rad i denne appen tilsvarer et spor i en DAW, og hvert steg er en “note”/trigger i loopen.[web:13][web:15]</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Mute/Solo:</strong> Mute skjuler lyden fra ett spor, mens Solo gjør at kun dette sporet høres – akkurat som i mikseren i FL Studio.[web:11][web:19]</div>
+            </li>
+            <li>
+              <div class="bullet"></div>
+              <div><strong>Tempo/BPM:</strong> BPM bestemmer hvor raskt sekvensen går – 120 BPM er typisk for pop/house, 70–90 BPM for langsom hiphop.[web:15][web:17]</div>
+            </li>
+          </ul>
+          <p class="tip">Når du forstår denne enkle loopen, vil du lettere kjenne igjen Channel Rack, Piano Roll og Playlist når du åpner en ekte DAW som FL Studio.[web:11][web:13][web:17]</p>
+
+          <div class="stat-row">
+            <span>Overføringsverdi</span>
+            <strong>Høy</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Mini FL er laget som læringsverktøy – ikke en fullverdig musikk‑DAW.</span>
+      <span>Videre læring: søk etter “FL Studio tutorial for beginners” på YouTube.[web:11][web:13][web:15]</span>
+    </footer>
+  </div>
+
+  <script>
+    // --- Audio setup (forenklet) ---
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    function playSound(type) {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (type === "kick") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
+        gain.gain.setValueAtTime(0.9, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      } else if (type === "snare") {
+        const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.2, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        noise.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0.6, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        noise.start(now);
+        return;
+      } else if (type === "hihat") {
+        const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.05, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1);
+        }
+        const noise = audioCtx.createBufferSource();
+        const bandpass = audioCtx.createBiquadFilter();
+        bandpass.type = "highpass";
+        bandpass.frequency.value = 7000;
+        noise.buffer = noiseBuffer;
+        noise.connect(bandpass);
+        bandpass.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        noise.start(now);
+        return;
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.2);
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      }
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+
+    // --- Sequencer state ---
+    const tracks = [
+      { name: "Kick", type: "kick", muted: false, solo: false, pattern: new Array(16).fill(false) },
+      { name: "Snare", type: "snare", muted: false, solo: false, pattern: new Array(16).fill(false) },
+      { name: "Hat", type: "hihat", muted: false, solo: false, pattern: new Array(16).fill(false) },
+      { name: "Perc", type: "perc", muted: false, solo: false, pattern: new Array(16).fill(false) }
+    ];
+
+    let isPlaying = false;
+    let currentStep = 0;
+    let intervalId = null;
+
+    const tempoInput = document.getElementById("tempo");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    const trackEls = document.querySelectorAll(".track");
+
+    // Build step buttons
+    trackEls.forEach((trackEl, tIndex) => {
+      const stepsContainer = trackEl.querySelector(".steps");
+      for (let i = 0; i < 16; i++) {
+        const stepBtn = document.createElement("div");
+        stepBtn.classList.add("step");
+        stepBtn.dataset.track = tIndex;
+        stepBtn.dataset.step = i;
+        stepBtn.addEventListener("click", () => {
+          const track = tracks[tIndex];
+          track.pattern[i] = !track.pattern[i];
+          stepBtn.classList.toggle("active", track.pattern[i]);
+        });
+        stepsContainer.appendChild(stepBtn);
+      }
+
+      // Mute / solo
+      const muteBtn = trackEl.querySelector(".mute-btn");
+      const soloBtn = trackEl.querySelector(".solo-btn");
+
+      muteBtn.addEventListener("click", () => {
+        tracks[tIndex].muted = !tracks[tIndex].muted;
+        muteBtn.classList.toggle("muted", tracks[tIndex].muted);
+      });
+
+      soloBtn.addEventListener("click", () => {
+        const willBeSolo = !tracks[tIndex].solo;
+        tracks.forEach((tr, idx) => {
+          tr.solo = false;
+          trackEls[idx].querySelector(".solo-btn").classList.remove("soloed");
+        });
+        if (willBeSolo) {
+          tracks[tIndex].solo = true;
+          soloBtn.classList.add("soloed");
+        }
+      });
+    });
+
+    function getIntervalFromTempo(bpm) {
+      const beatsPerSecond = bpm / 60;
+      const sixteenthPerSecond = beatsPerSecond * 4;
+      return 1000 / sixteenthPerSecond;
+    }
+
+    function highlightStep(stepIndex) {
+      document.querySelectorAll(".step").forEach(s => s.classList.remove("current"));
+      document.querySelectorAll(`.step[data-step="${stepIndex}"]`).forEach(s => {
+        s.classList.add("current");
+      });
+    }
+
+    function tick() {
+      const bpm = parseFloat(tempoInput.value) || 120;
+      const soloActive = tracks.some(tr => tr.solo);
+
+      tracks.forEach((track, tIndex) => {
+        const shouldPlay = track.pattern[currentStep];
+        if (!shouldPlay) return;
+        if (soloActive && !track.solo) return;
+        if (track.muted) return;
+
+        playSound(track.type);
+      });
+
+      highlightStep(currentStep);
+      currentStep = (currentStep + 1) % 16;
+
+      clearInterval(intervalId);
+      const interval = getIntervalFromTempo(bpm);
+      intervalId = setInterval(tick, interval);
+    }
+
+    function start() {
+      if (isPlaying) return;
+      audioCtx.resume();
+      isPlaying = true;
+      playBtn.textContent = "Pause";
+      const bpm = parseFloat(tempoInput.value) || 120;
+      const interval = getIntervalFromTempo(bpm);
+      intervalId = setInterval(tick, interval);
+    }
+
+    function pause() {
+      isPlaying = false;
+      playBtn.textContent = "Spill";
+      clearInterval(intervalId);
+      document.querySelectorAll(".step").forEach(s => s.classList.remove("current"));
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (!isPlaying) start();
+      else pause();
+    });
+
+    stopBtn.addEventListener("click", () => {
+      pause();
+      currentStep = 0;
+    });
+
+    clearBtn.addEventListener("click", () => {
+      tracks.forEach((tr, tIndex) => {
+        tr.pattern = new Array(16).fill(false);
+        document.querySelectorAll(`.step[data-track="${tIndex}"]`).forEach(step => {
+          step.classList.remove("active");
+        });
+      });
+    });
+
+    // Tutorial tabs
+    const tabs = document.querySelectorAll(".tab");
+    const sections = document.querySelectorAll(".tutorial-section");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+        tabs.forEach(t => t.classList.remove("active"));
+        sections.forEach(sec => sec.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("tutorial-" + target).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
